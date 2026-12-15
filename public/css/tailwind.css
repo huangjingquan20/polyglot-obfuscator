@@ -1,10 +1,12 @@
 /* ==========================================================================
-   Polyglot Obfuscator — Tailwind helper layer
-   --------------------------------------------------------------------------
-   Utility classes come from the Tailwind CDN (see index.html). This file
-   holds the tiny base layer that must ship before custom.css and the
-   component hooks referenced by Tailwind's config.
+   Polyglot Obfuscator — base utility layer
    ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
 html {
   scroll-behavior: smooth;
@@ -12,12 +14,18 @@ html {
 
 body {
   margin: 0;
-  background-color: var(--bg-base);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
 }
 
-/* Every section that the sticky nav can scroll to gets breathing room. */
-section[id] {
-  scroll-margin-top: 84px;
+[hidden] {
+  display: none !important;
+}
+
+section[id],
+article[id] {
+  scroll-margin-top: 72px;
 }
 
 .sr-only {
@@ -29,5 +37,5 @@ section[id] {
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
-  border-width: 0;
+  border: 0;
 }

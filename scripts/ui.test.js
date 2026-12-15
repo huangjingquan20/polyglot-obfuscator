@@ -164,3 +164,46 @@ test('browser preserves uploaded module language, download filename/extension, a
   assert.equal(requests.length, countBefore);
   assert.deepEqual(errors, []);
 });
+
+test('desktop workbench & docs pages load without pricing/about and toggle theme cleanly', async t => {
+  const executablePath = [
+    process.env.PO_BROWSER,
+    'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+    '/usr/bin/chromium', '/usr/bin/google-chrome',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  ].find(file => file && fs.existsSync(file));
+  const browser = await chromium.launch({ executablePath, headless: true });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on('pageerror', err => errors.push(err.message));
+  await page.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.host !== 'ui.test') return route.abort();
+    if (url.pathname === '/api/v1/languages') {
+      return route.fulfill({ json: {
+        data: { maxCodeBytes: 204800, languages: [{ id: 'python', armor: { modes: [{ id: 'none' }, { id: 'full' }] } }] },
+      } });
+    }
+    const file = url.pathname === '/' ? '/index.html' : (url.pathname === '/docs' ? '/docs.html' : url.pathname);
+    if (!fs.existsSync('public' + file)) return route.abort();
+    return route.fulfill({ path: 'public' + file });
+  });
+
+  await page.goto('http://ui.test/');
+  await page.evaluate(() => window.PO.editorReady);
+  const navText = await page.locator('.nav-tabs').innerText();
+  assert.ok(!navText.includes('定价') && !navText.includes('关于'));
+  assert.equal(await page.isVisible('.control-rail'), true);
+  assert.equal(await page.isVisible('#obfuscate-btn'), true);
+  await page.locator('#theme-toggle').click();
+  assert.equal(await page.getAttribute('html', 'data-theme'), 'light');
+
+  await page.goto('http://ui.test/docs');
+  const docsNavText = await page.locator('.nav-tabs').innerText();
+  assert.ok(!docsNavText.includes('定价') && !docsNavText.includes('关于'));
+  assert.equal(await page.isVisible('#key-form'), true);
+  assert.deepEqual(errors, []);
+});

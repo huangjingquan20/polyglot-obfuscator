@@ -92,10 +92,10 @@ export function registerErrorHandler(fastify) {
     }
     return reply.status(404).send(
       `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>404 — Polyglot Obfuscator</title>` +
-      `<meta http-equiv="refresh" content="3;url=/"><style>body{font-family:system-ui,sans-serif;background:#0A100D;color:#8B9C8F;` +
+      `<meta http-equiv="refresh" content="3;url=/"><style>body{font-family:system-ui,sans-serif;background:#090C10;color:#94A3B8;` +
       `display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;margin:0;gap:8px}` +
-      `h1{font-size:64px;margin:0;background:linear-gradient(135deg,#3F7A59,#58B088,#7CC5C9);-webkit-background-clip:text;background-clip:text;color:transparent}` +
-      `p{margin:0}a{color:#8ED0D4}</style></head><body><h1>404</h1><p>未找到请求的路径。</p><p><a href="/">返回首页</a> · 3 秒后自动跳转</p></body></html>`
+      `h1{font-size:64px;margin:0;background:linear-gradient(135deg,#38BDF8,#6366F1);-webkit-background-clip:text;background-clip:text;color:transparent}` +
+      `p{margin:0}a{color:#38BDF8}</style></head><body><h1>404</h1><p>未找到请求的路径。</p><p><a href="/">返回工作台</a> · 3 秒后自动跳转</p></body></html>`
     );
   });
 }

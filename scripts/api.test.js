@@ -18,10 +18,14 @@ test('web pages, HTTP API and SQLite usage logging', async t => {
     rmSync(dir, { recursive: true, force: true });
   });
   await fastify.listen({ host: '127.0.0.1', port: 0 });
-  for (const url of ['/', '/docs', '/pricing', '/about', '/api/v1/health', '/api/v1/languages']) {
+  for (const url of ['/', '/docs', '/api/v1/health', '/api/v1/languages']) {
     const res = await fastify.inject(url);
     assert.equal(res.statusCode, 200, url);
     if (url.startsWith('/api/')) assert.ok(res.json().requestId);
+  }
+  for (const removed of ['/pricing', '/about']) {
+    const res = await fastify.inject(removed);
+    assert.equal(res.statusCode, 404, removed);
   }
   const post = payload => fastify.inject({ url: '/api/v1/obfuscate', method: 'POST', payload });
   const health = (await fastify.inject('/api/v1/health')).json();

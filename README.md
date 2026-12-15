@@ -44,10 +44,8 @@ npm run dev            # 或 npm start
 
 服务启动后会在控制台输出启动信息，默认监听 `http://localhost:3000`：
 
-- `/`：在线多语言代码混淆工作台
+- `/`：在线多语言代码混淆工作台（左栏配置语言/等级/保护壳与统计指标，右栏双栏编辑器）
 - `/docs`：交互式 RESTful API 文档与 API Key 管理页
-- `/pricing`：版本与限流配额说明页
-- `/about`：平台架构与安全边界说明页
 
 ### 3. Docker 部署
 
@@ -230,10 +228,8 @@ polyglot-obfuscator/
 ├── .env.example
 ├── .github/workflows/docker.yml
 ├── public/                     # Web 静态页面、主题样式与 Monaco 前端脚本
-│   ├── index.html
-│   ├── docs.html
-│   ├── pricing.html
-│   ├── about.html
+│   ├── index.html              # 主工作台（双栏编辑器 + 参数侧栏）
+│   ├── docs.html               # 开放 API 文档与 Key 申请页
 │   ├── assets/logo.svg
 │   ├── css/
 │   └── js/

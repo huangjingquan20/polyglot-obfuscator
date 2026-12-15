@@ -237,6 +237,31 @@
 
   /* ------------------------------------------------------ UI rendering */
 
+  var LEVEL_HINTS = {
+    javascript: {
+      light: '紧凑压缩 + 十六进制标识符，低性能开销。',
+      standard: '默认均衡：字符串加密数组 + 控制流扁平化 + 自我保护。',
+      max: '全量强混淆：RC4 字符串、死代码注入、数字拆分与调试保护。',
+    },
+    python: {
+      light: '单层 zlib + base64 打包，源码不改写，极限兼容。',
+      high: '默认强度：自研词法重命名 + 字符串/数字加密 + 双层自解压外壳。',
+    },
+    shell: {
+      base64: '默认编码：base64 -d 执行，完整保留命令行参数与标准输入。',
+      high: '多层编码与变量切片还原，在子 Shell 隔离执行。',
+    },
+  };
+
+  var ARMOR_HINTS = {
+    none: '仅运行标准混淆引擎，不附加运行时保护壳。',
+    pack: '整体密文流加密 + SHA-256 完整性校验，运行时解密执行。',
+    antidebug: '加壳并启用运行时调试器/钩子/环境检测。',
+    vm: '编译为私有栈式字节码及内置迷你 VM；超出子集自动降级为加壳+反调试。',
+    bytecode: '封装 CPython code object 字节码；跨版本时自动回退到加密源码编译。',
+    full: '组合当前语言全部保护（加壳 + 反调试 + 强模式）。',
+  };
+
   function renderSegments() {
     var buttons = document.querySelectorAll('.segment');
     var activeBtn = null;
@@ -248,14 +273,21 @@
     });
     if (activeBtn) {
       var slider = activeBtn.parentElement.querySelector('.segmented-slider');
-      slider.style.width = activeBtn.offsetWidth + 'px';
-      slider.style.transform = 'translateX(' + (activeBtn.offsetLeft - 4) + 'px)';
+      if (slider) {
+        slider.style.width = activeBtn.offsetWidth + 'px';
+        slider.style.transform = 'translateX(' + (activeBtn.offsetLeft - 4) + 'px)';
+      }
+    }
+    var modeTag = $('#lang-mode-tag');
+    if (modeTag) {
+      modeTag.textContent = (state.lockedLangs[state.lang] || state.manualLang) ? 'LOCKED' : 'AUTO';
     }
   }
 
   function renderArmor() {
     var control = $('#armor-control');
     var select = $('#armor-select');
+    var hint = $('#armor-hint');
     if (!control || !select) return;
     var options = ARMOR_OPTIONS[state.lang];
     if (!options) {
@@ -272,6 +304,7 @@
         .join('');
     }
     select.value = state.armor;
+    if (hint) hint.textContent = ARMOR_HINTS[state.armor] || '';
   }
 
   function renderLevel() {
@@ -280,17 +313,18 @@
     var note = $('#level-note');
     var slider = $('#level-slider');
     var marks = $('#level-marks');
+    var summary = $('#level-summary');
     if (state.lang === 'javascript' && ['vm', 'full'].includes(state.armor)) {
       control.hidden = true;
       note.hidden = false;
-      note.textContent = '此模式不使用常规混淆等级。若服务改用常规处理，将沿用之前选择的等级。';
+      note.textContent = '此模式不使用常规混淆等级。若降级为常规加壳，将沿用之前选择的等级。';
       return;
     }
 
     if (meta.levels.length === 0) {
       control.hidden = true;
       note.hidden = false;
-      note.innerHTML = '<span class="note-dot"></span>' + meta.levelNote;
+      note.textContent = meta.levelNote;
       return;
     }
 
@@ -301,14 +335,26 @@
     slider.max = String(meta.levels.length - 1);
     slider.value = String(Math.max(0, current));
     slider.setAttribute('aria-label', '混淆等级：' + meta.levels.map(function (l) { return l.label; }).join(' / '));
-    slider.style.setProperty('--fill', (current / (meta.levels.length - 1)) * 100 + '%');
+    var denom = Math.max(1, meta.levels.length - 1);
+    slider.style.setProperty('--fill', (current / denom) * 100 + '%');
 
     marks.innerHTML = meta.levels
       .map(function (lvl) { return '<span data-level="' + lvl.id + '">' + lvl.label + '</span>'; })
       .join('');
     marks.querySelectorAll('span').forEach(function (mark) {
-      mark.classList.toggle('is-active', mark.dataset.level === state.levels[state.lang]);
+      var active = mark.dataset.level === state.levels[state.lang];
+      mark.classList.toggle('is-active', active);
+      mark.addEventListener('click', function () {
+        if (state.levels[state.lang] === mark.dataset.level) return;
+        clearResult();
+        state.levels[state.lang] = mark.dataset.level;
+        renderLevel();
+        writeUrlState();
+      });
     });
+    if (summary) {
+      summary.textContent = (LEVEL_HINTS[state.lang] && LEVEL_HINTS[state.lang][state.levels[state.lang]]) || '';
+    }
   }
 
   var editorContents = {}; // lang -> last content typed by the user
@@ -637,6 +683,7 @@
     state.manualLang = false;
     $('#input-filename').textContent = LANGS[state.lang].file;
     $('#output-filename').textContent = LANGS[state.lang].out;
+    renderSegments();
     clearResult();
     PO.toast('info', '已清空', '输入与结果都已移除。');
   });
@@ -647,6 +694,7 @@
     state.lockedLangs[state.lang] = false;
     $('#input-filename').textContent = LANGS[state.lang].file;
     $('#output-filename').textContent = LANGS[state.lang].out;
+    renderSegments();
     clearResult();
     PO.toast('info', '示例已载入', LANGS[state.lang].label + ' 示例代码已就绪。');
   });
@@ -690,6 +738,7 @@
       state.lockedLangs[detected] = Boolean(fromExt);
       editorContents[detected] = text;
       editorNames[detected] = file.name;
+      renderSegments();
       PO.editors.input.setValue(text);
       $('#input-filename').textContent = file.name;
       $('#output-filename').textContent = outputLabelFor(detected);
@@ -762,6 +811,7 @@
     armorSelect.addEventListener('change', function () {
       state.armor = armorSelect.value;
       clearResult();
+      renderArmor();
       renderLevel();
       writeUrlState();
     });
@@ -833,6 +883,8 @@
     if (!body?.data?.languages) return;
     if (typeof body.data.maxCodeBytes === 'number' && body.data.maxCodeBytes > 0) {
       maxCodeBytes = body.data.maxCodeBytes;
+      var limitChip = $('#limit-chip');
+      if (limitChip) limitChip.textContent = '≤ ' + formatBytes(maxCodeBytes).replace(/\.0 /, ' ');
     }
     var python = body.data.languages.find(function (lang) { return lang.id === 'python'; });
     if (!python?.armor?.modes) return;

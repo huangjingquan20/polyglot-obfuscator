@@ -20,7 +20,7 @@ try {
       if (i === 49) throw Error('Health check timed out');
       await new Promise(resolve => setTimeout(resolve, 200));
     }
-    for (const path of ['/', '/docs', '/about', '/pricing']) {
+    for (const path of ['/', '/docs']) {
       check((await fetch(base + path)).ok, path);
     }
     const meta = await (await fetch(base + '/api/v1/languages')).json();
