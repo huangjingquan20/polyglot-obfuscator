@@ -1,0 +1,15 @@
+node_modules
+data
+.git
+.github
+.env
+.env.*
+!.env.example
+*.log
+*.md
+test.*
+scripts
+Dockerfile
+.dockerignore
+.venv
+**/private.pem

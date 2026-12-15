@@ -1,0 +1,49 @@
+{
+  "name": "polyglot-obfuscator",
+  "version": "1.0.0",
+  "description": "Polyglot Obfuscator — 支持 JavaScript / Python / Shell 的多语言代码混淆、保护壳与开放 API 平台",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "src/server.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/huangjingquan20/polyglot-obfuscator.git"
+  },
+  "homepage": "https://github.com/huangjingquan20/polyglot-obfuscator#readme",
+  "bugs": {
+    "url": "https://github.com/huangjingquan20/polyglot-obfuscator/issues"
+  },
+  "scripts": {
+    "test": "node --test --test-reporter=./scripts/strict-reporter.js scripts/api.test.js scripts/regression.test.js scripts/project.test.js scripts/ui.test.js scripts/armor.test.js && node scripts/test-engines.mjs",
+    "test:general": "node --test --test-reporter=./scripts/strict-reporter.js scripts/api.test.js scripts/regression.test.js scripts/project.test.js scripts/ui.test.js && node scripts/test-engines.mjs",
+    "project": "node scripts/project.js",
+    "batch": "node scripts/batch.js",
+    "dev": "node src/server.js",
+    "start": "node src/server.js"
+  },
+  "keywords": [
+    "obfuscator",
+    "javascript",
+    "python",
+    "shell",
+    "fastify"
+  ],
+  "author": "huangjingquan20",
+  "license": "MIT",
+  "dependencies": {
+    "@fastify/rate-limit": "^10.2.0",
+    "@fastify/static": "^11.0.0",
+    "acorn": "^8.15.0",
+    "better-sqlite3": "^11.10.0",
+    "fastify": "^5.12.9",
+    "javascript-obfuscator": "^4.1.1",
+    "pino": "^9.6.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "pino-pretty": "^13.0.0",
+    "playwright-core": "^1.56.1"
+  }
+}
